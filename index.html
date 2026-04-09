@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Que os Olhos Não Veem — RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blood: #8b0000;
+    --blood-light: #c0392b;
+    --ash: #1a1510;
+    --ember: #2a1f15;
+    --parchment: #d4c9a8;
+    --mist: #7a7065;
+    --bone: #e8dcc8;
+    --void: #0a0806;
+    --crow: #151210;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--void);
+    color: var(--parchment);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 100%, rgba(139,0,0,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(10,8,6,0.9) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, #0d0a07 0%, var(--void) 100%);
+  }
+
+  /* Animated fog layers */
+  .fog {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .fog-layer {
+    position: absolute;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(20,15,10,0.3) 20%,
+      rgba(30,20,12,0.15) 40%,
+      transparent 60%,
+      rgba(25,18,11,0.2) 80%,
+      transparent 100%);
+    animation: driftFog linear infinite;
+    opacity: 0;
+    animation-fill-mode: forwards;
+  }
+
+  .fog-layer:nth-child(1) { animation-duration: 40s; top: 20%; animation-delay: 0s; opacity: 0.6; }
+  .fog-layer:nth-child(2) { animation-duration: 55s; top: 50%; animation-delay: -15s; opacity: 0.4; transform: scaleY(-1); }
+  .fog-layer:nth-child(3) { animation-duration: 35s; top: 70%; animation-delay: -25s; opacity: 0.3; }
+
+  @keyframes driftFog {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0%); }
+  }
+
+  /* Crow SVG */
+  .hero-crow {
+    width: 220px;
+    height: auto;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: descend 2s ease forwards 0.5s;
+    filter: drop-shadow(0 0 30px rgba(139,0,0,0.4));
+  }
+
+  @keyframes descend {
+    from { opacity: 0; transform: translateY(-40px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .hero-eyespot {
+    fill: var(--blood);
+    animation: pulseEye 3s ease-in-out infinite;
+  }
+
+  @keyframes pulseEye {
+    0%, 100% { opacity: 0.6; r: 5; }
+    50% { opacity: 1; r: 7; filter: drop-shadow(0 0 8px #8b0000); }
+  }
+
+  .hero-tagline {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(0.85rem, 2vw, 1.1rem);
+    color: var(--mist);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1s;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: clamp(2.2rem, 7vw, 6rem);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--bone);
+    text-shadow:
+      0 0 60px rgba(139,0,0,0.3),
+      0 0 120px rgba(139,0,0,0.15),
+      2px 2px 0 rgba(0,0,0,0.8);
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.3s;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-title span {
+    display: block;
+    font-size: clamp(3rem, 10vw, 8rem);
+    color: #c8b99a;
+    text-shadow:
+      0 0 80px rgba(139,0,0,0.5),
+      0 0 160px rgba(139,0,0,0.2),
+      3px 3px 0 rgba(0,0,0,0.9);
+  }
+
+  .hero-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+    letter-spacing: 0.5em;
+    color: var(--blood-light);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.6s;
+  }
+
+  .hero-divider {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--blood), transparent);
+    margin: 2rem auto;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.9s;
+  }
+
+  .hero-desc {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--mist);
+    max-width: 560px;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 2.1s;
+    margin-bottom: 3rem;
+  }
+
+  .hero-cta {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--parchment);
+    border: 1px solid rgba(139,0,0,0.6);
+    padding: 1rem 2.5rem;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 2.4s;
+  }
+
+  .hero-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(139,0,0,0);
+    transition: background 0.4s ease;
+  }
+
+  .hero-cta:hover { color: var(--bone); border-color: var(--blood); }
+  .hero-cta:hover::before { background: rgba(139,0,0,0.2); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 3s;
+  }
+
+  .scroll-hint span {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--mist);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--mist), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); transform-origin: top; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ===== SECTION BASE ===== */
+  section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 6rem 2rem;
+  }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    color: var(--blood-light);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::before, .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--blood);
+  }
+
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    color: var(--bone);
+    text-align: center;
+    margin-bottom: 3rem;
+    text-shadow: 0 0 40px rgba(139,0,0,0.2);
+  }
+
+  /* ===== QUOTE SECTION ===== */
+  .quote-section {
+    background: linear-gradient(180deg, var(--void) 0%, var(--ash) 50%, var(--void) 100%);
+    border-top: 1px solid rgba(139,0,0,0.15);
+    border-bottom: 1px solid rgba(139,0,0,0.15);
+  }
+
+  .quote-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+    text-align: center;
+  }
+
+  blockquote {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    color: var(--parchment);
+    line-height: 1.7;
+    position: relative;
+    padding: 0 2rem;
+  }
+
+  blockquote::before {
+    content: '\201C';
+    position: absolute;
+    top: -1.5rem;
+    left: -0.5rem;
+    font-size: 6rem;
+    color: rgba(139,0,0,0.2);
+    font-family: Georgia, serif;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  blockquote cite {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-style: normal;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--mist);
+    margin-top: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  /* ===== ABOUT SECTION ===== */
+  .about-section { background: var(--void); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: var(--parchment);
+    margin-bottom: 1.2rem;
+    opacity: 0.9;
+  }
+
+  .about-text p em {
+    color: var(--blood-light);
+    font-style: normal;
+  }
+
+  .about-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sigil {
+    width: 280px;
+    height: 280px;
+    position: relative;
+  }
+
+  .sigil-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(139,0,0,0.3);
+    animation: rotateSlow linear infinite;
+  }
+
+  .sigil-ring:nth-child(1) { animation-duration: 30s; }
+  .sigil-ring:nth-child(2) { inset: 15px; border-color: rgba(200,185,154,0.1); animation-duration: 45s; animation-direction: reverse; }
+  .sigil-ring:nth-child(3) { inset: 30px; border-color: rgba(139,0,0,0.15); animation-duration: 20s; }
+
+  .sigil-center {
+    position: absolute;
+    inset: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* ===== WORLD SECTION ===== */
+  .world-section {
+    background: linear-gradient(180deg, var(--void) 0%, #0e0b08 100%);
+  }
+
+  .world-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(139,0,0,0.1);
+    border: 1px solid rgba(139,0,0,0.1);
+    margin-top: 3rem;
+  }
+
+  .world-card {
+    background: var(--ash);
+    padding: 2.5rem 2rem;
+    position: relative;
+    transition: background 0.3s ease;
+  }
+
+  .world-card:hover {
+    background: #1e1610;
+  }
+
+  .world-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(139,0,0,0), transparent);
+    transition: background 0.3s ease;
+  }
+
+  .world-card:hover::before {
+    background: linear-gradient(90deg, transparent, var(--blood), transparent);
+  }
+
+  .card-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.65rem;
+    color: var(--blood);
+    letter-spacing: 0.3em;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--bone);
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .card-text {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--mist);
+  }
+
+  .card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1.2rem;
+    opacity: 0.6;
+    filter: sepia(1) hue-rotate(330deg);
+  }
+
+  /* ===== ORIGINS SECTION ===== */
+  .origins-section {
+    background: var(--void);
+    border-top: 1px solid rgba(139,0,0,0.1);
+  }
+
+  .origins-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .origins-desc {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--mist);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  .origins-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .origin-card {
+    border: 1px solid rgba(139,0,0,0.15);
+    padding: 1.8rem;
+    position: relative;
+    transition: all 0.3s ease;
+    background: rgba(26,21,16,0.5);
+    cursor: default;
+  }
+
+  .origin-card:hover {
+    border-color: rgba(139,0,0,0.5);
+    background: rgba(26,21,16,0.9);
+    transform: translateY(-3px);
+  }
+
+  .origin-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--blood);
+    transition: width 0.4s ease;
+  }
+
+  .origin-card:hover::after { width: 100%; }
+
+  .origin-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--blood-light);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .origin-flavor {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--mist);
+    line-height: 1.6;
+    margin-bottom: 0.8rem;
+    padding-left: 0.8rem;
+    border-left: 1px solid rgba(139,0,0,0.3);
+  }
+
+  .origin-perk {
+    font-size: 0.8rem;
+    color: var(--parchment);
+    opacity: 0.7;
+    line-height: 1.5;
+  }
+
+  /* ===== MECHANICS SECTION ===== */
+  .mechanics-section {
+    background: linear-gradient(180deg, #0e0b08 0%, var(--void) 100%);
+    border-top: 1px solid rgba(139,0,0,0.1);
+  }
+
+  .mechanics-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 3rem;
+  }
+
+  .mech-block { }
+
+  .mech-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    color: var(--blood-light);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(139,0,0,0.2);
+  }
+
+  .mech-item {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .mech-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--blood);
+    border-radius: 50%;
+    margin-top: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .mech-text strong {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.82rem;
+    color: var(--bone);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .mech-text p {
+    font-size: 0.88rem;
+    color: var(--mist);
+    line-height: 1.6;
+  }
+
+  /* ===== SANITY BAR ===== */
+  .sanity-demo {
+    background: rgba(26,21,16,0.7);
+    border: 1px solid rgba(139,0,0,0.2);
+    padding: 2rem;
+    margin-top: 2rem;
+  }
+
+  .sanity-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--mist);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .sanity-bar-wrap {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .sanity-bar-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(139,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sanity-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blood), var(--blood-light));
+    width: var(--fill, 70%);
+    transition: width 0.8s ease;
+    position: relative;
+  }
+
+  .sanity-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -2px;
+    bottom: -2px;
+    width: 2px;
+    background: white;
+    opacity: 0.5;
+    animation: blinkBar 1.5s ease-in-out infinite;
+  }
+
+  @keyframes blinkBar {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 0; }
+  }
+
+  .sanity-val {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.9rem;
+    color: var(--blood-light);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  .sanity-row-label {
+    font-size: 0.75rem;
+    color: var(--mist);
+    margin-bottom: 0.4rem;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== SUPERNATURAL SECTION ===== */
+  .supernatural-section {
+    background: var(--void);
+    border-top: 1px solid rgba(139,0,0,0.1);
+    position: relative;
+  }
+
+  .supernatural-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(139,0,0,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .super-text {
+    max-width: 680px;
+    margin: 0 auto 3rem;
+    text-align: center;
+  }
+
+  .super-text p {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: var(--parchment);
+    opacity: 0.85;
+  }
+
+  .super-text p + p {
+    margin-top: 1.2rem;
+  }
+
+  .orgs-row {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 3rem;
+  }
+
+  .org-pill {
+    border: 1px solid rgba(139,0,0,0.3);
+    padding: 0.8rem 1.8rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--mist);
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .org-pill:hover {
+    border-color: var(--blood);
+    color: var(--blood-light);
+  }
+
+  .org-pill::before {
+    content: attr(data-classified);
+    position: absolute;
+    top: -0.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.55rem;
+    background: var(--blood);
+    color: white;
+    padding: 0.1rem 0.4rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  /* ===== FINAL CTA ===== */
+  .final-cta {
+    background: var(--ash);
+    border-top: 1px solid rgba(139,0,0,0.2);
+    text-align: center;
+  }
+
+  .final-cta .section-inner {
+    padding: 8rem 2rem;
+  }
+
+  .final-quote {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    color: var(--parchment);
+    max-width: 600px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--bone);
+    background: var(--blood);
+    border: none;
+    padding: 1.1rem 2.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary:hover { background: #a00000; }
+
+  .btn-secondary {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--mist);
+    background: transparent;
+    border: 1px solid rgba(139,0,0,0.3);
+    padding: 1.1rem 2.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-secondary:hover { border-color: var(--blood); color: var(--parchment); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--void);
+    border-top: 1px solid rgba(139,0,0,0.1);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .footer-crow { width: 60px; margin-bottom: 1.5rem; opacity: 0.4; }
+
+  footer p {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--mist);
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+
+  footer .author {
+    color: var(--blood-light);
+    opacity: 0.8;
+    margin-top: 0.5rem;
+  }
+
+  /* ===== LATIN MOTTO ===== */
+  .motto-band {
+    background: var(--blood);
+    padding: 0.8rem 2rem;
+    overflow: hidden;
+  }
+
+  .motto-scroll {
+    display: flex;
+    gap: 4rem;
+    animation: scrollText 20s linear infinite;
+    white-space: nowrap;
+  }
+
+  .motto-scroll span {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  @keyframes scrollText {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .about-visual { display: none; }
+    .world-grid { grid-template-columns: 1fr; }
+    .mechanics-cols { grid-template-columns: 1fr; gap: 2rem; }
+  }
+
+  @media (max-width: 560px) {
+    .origins-list { grid-template-columns: 1fr; }
+    .hero-title span { font-size: clamp(2.5rem, 12vw, 5rem); }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+  
+  
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="fog">
+    <div class="fog-layer"></div>
+    <div class="fog-layer"></div>
+    <div class="fog-layer"></div>
+  </div>
+
+  <!-- LOGO SVG -->
+<svg class="hero-crow" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  
+  <!-- Body -->
+  <ellipse cx="200" cy="200" rx="35" ry="45" fill="var(--bone)" />
+  
+  <!-- Head -->
+  <ellipse cx="200" cy="140" rx="28" ry="32" fill="var(--bone)" />
+  
+  <!-- Beak -->
+  <path d="M172 140 L150 138 C148 142 152 146 158 144 L172 140" fill="var(--ash)" />
+  
+  <!-- Eye -->
+  <circle cx="190" cy="130" r="8" fill="var(--blood)" />
+  <circle cx="187" cy="127" r="2" fill="rgba(255,255,255,0.8)" />
+  
+  <!-- Left Wing (Upper) -->
+  <path d="M165 180 Q120 160 80 140 Q60 130 50 125 Q40 120 45 115 Q50 110 65 115 Q90 125 130 145 Q150 155 165 170 Z" fill="var(--bone)" />
+  <path d="M165 180 Q110 170 70 155 Q50 148 40 145 Q30 142 32 137 Q34 132 45 135 Q65 142 100 155 Q135 168 165 175 Z" fill="var(--bone)" />
+  <path d="M165 190 Q115 185 75 175 Q55 170 45 167 Q35 164 37 159 Q39 154 50 157 Q70 164 105 175 Q140 186 165 190 Z" fill="var(--bone)" />
+  
+  <!-- Left Wing (Lower) -->
+  <path d="M165 200 Q120 210 80 220 Q60 226 50 228 Q40 230 38 225 Q36 220 48 218 Q68 214 105 205 Q135 198 165 200 Z" fill="var(--bone)" />
+  <path d="M165 210 Q125 215 90 225 Q70 230 60 232 Q50 234 48 229 Q46 224 58 222 Q78 218 110 210 Q140 205 165 210 Z" fill="var(--bone)" />
+  
+  <!-- Right Wing (Upper) -->
+  <path d="M235 180 Q280 160 320 140 Q340 130 350 125 Q360 120 355 115 Q350 110 335 115 Q310 125 270 145 Q250 155 235 170 Z" fill="var(--bone)" />
+  <path d="M235 180 Q290 170 330 155 Q350 148 360 145 Q370 142 368 137 Q366 132 355 135 Q335 142 300 155 Q265 168 235 175 Z" fill="var(--bone)" />
+  <path d="M235 190 Q285 185 325 175 Q345 170 355 167 Q365 164 363 159 Q361 154 350 157 Q330 164 295 175 Q260 186 235 190 Z" fill="var(--bone)" />
+  
+  <!-- Right Wing (Lower) -->
+  <path d="M235 200 Q280 210 320 220 Q340 226 350 228 Q360 230 362 225 Q364 220 352 218 Q332 214 295 205 Q265 198 235 200 Z" fill="var(--bone)" />
+  <path d="M235 210 Q275 215 310 225 Q330 230 340 232 Q350 234 352 229 Q354 224 342 222 Q322 218 290 210 Q260 205 235 210 Z" fill="var(--bone)" />
+  
+  <!-- Tail feathers -->
+  <path d="M200 245 Q195 270 190 290 Q188 295 192 296 Q196 297 200 285 Q205 270 200 245" fill="var(--bone)" />
+  <path d="M210 245 Q208 275 205 295 Q203 300 207 301 Q211 302 212 290 Q215 275 210 245" fill="var(--bone)" />
+  <path d="M190 245 Q188 275 185 295 Q183 300 187 301 Q191 302 192 290 Q195 275 190 245" fill="var(--bone)" />
+  
+  <!-- Wing detail lines -->
+  <path d="M80 140 Q110 150 140 165" stroke="rgba(139,0,0,0.1)" stroke-width="1" opacity="0.3"/>
+  <path d="M70 155 Q100 165 130 175" stroke="rgba(139,0,0,0.1)" stroke-width="1" opacity="0.3"/>
+  <path d="M320 140 Q290 150 260 165" stroke="rgba(139,0,0,0.1)" stroke-width="1" opacity="0.3"/>
+  <path d="M330 155 Q300 165 270 175" stroke="rgba(139,0,0,0.1)" stroke-width="1" opacity="0.3"/>
+
+</svg>
+
+  <p class="hero-tagline">Nem tudo é o que parece</p>
+  <h1 class="hero-title">
+    O Que os<br>
+    <span>Olhos</span>
+  </h1>
+  <h2 class="hero-subtitle">Não Veem</h2>
+  <div class="hero-divider"></div>
+  <p class="hero-desc">
+    Um sistema de RPG de investigação, horror cósmico e conspiração. Onde a realidade é uma casca frágil — e o que há por trás dela não quer ser encontrado.
+  </p>
+  <a href="#about" class="hero-cta">Mergulhar nas Sombras</a>
+
+  <div class="scroll-hint">
+    <span>Desça</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- LATIN MOTTO BAND -->
+<div class="motto-band">
+  <div class="motto-scroll">
+    <span>Quod Non Videtur</span>
+    <span>✦</span>
+    <span>O Que os Olhos Não Veem</span>
+    <span>✦</span>
+    <span>Nem Tudo É O Que Parece</span>
+    <span>✦</span>
+    <span>Quod Non Videtur</span>
+    <span>✦</span>
+    <span>O Que os Olhos Não Veem</span>
+    <span>✦</span>
+    <span>Nem Tudo É O Que Parece</span>
+    <span>✦</span>
+    <span>Quod Non Videtur</span>
+    <span>✦</span>
+    <span>O Que os Olhos Não Veem</span>
+    <span>✦</span>
+    <span>Nem Tudo É O Que Parece</span>
+    <span>✦</span>
+  </div>
+</div>
+
+<!-- ===== QUOTE ===== -->
+<section class="quote-section">
+  <div class="quote-inner">
+    <blockquote>
+      Não há terror no estrondo, mas no silêncio antes dele.
+      <cite>— Alfred Hitchcock</cite>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section class="about-section" id="about">
+  <div class="section-inner">
+    <div class="section-label">O Sistema</div>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>
+          <em>O Que os Olhos Não Veem</em> é um convite para explorar um mundo oculto, onde o sobrenatural não é apenas um mito — é uma verdade escondida sob camadas de segredo e desinformação.
+        </p>
+        <p>
+          Você e seus companheiros assumirão o papel de investigadores, agentes e sobreviventes em meio a um conflito invisível entre forças que buscam explorar o paranormal e aqueles que tentam detê-las.
+        </p>
+        <p>
+          Este sistema foi criado para ser <em>flexível</em>, permitindo histórias de horror psicológico, ação intensa e investigações complexas. Não há respostas fáceis nem vitórias garantidas.
+        </p>
+        <p style="color: var(--mist); font-style: italic; font-size: 0.95rem; margin-top: 2rem;">
+          O medo, aqui, não vem apenas do que se vê — mas do que se esconde nas entrelinhas da realidade.
+        </p>
+      </div>
+
+      <div class="about-visual reveal reveal-delay-2">
+        <div class="sigil">
+          <div class="sigil-ring"></div>
+          <div class="sigil-ring"></div>
+          <div class="sigil-ring"></div>
+          <div class="sigil-center">
+            <!-- White Dove mini sigil -->
+            <svg width="120" height="90" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity:0.6; filter: drop-shadow(0 0 15px rgba(139,0,0,0.3));">
+              <ellipse cx="200" cy="200" rx="35" ry="45" fill="rgba(232,220,200,0.8)" />
+              <ellipse cx="200" cy="140" rx="28" ry="32" fill="rgba(232,220,200,0.8)" />
+              <path d="M172 140 L150 138 C148 142 152 146 158 144 L172 140" fill="rgba(26,21,16,0.5)" />
+              <circle cx="190" cy="130" r="6" fill="var(--blood)" />
+              <path d="M165 180 Q120 160 80 140 Q40 120 45 115 Q65 115 130 145 Q150 155 165 170 Z" fill="rgba(232,220,200,0.7)" />
+              <path d="M235 180 Q280 160 320 140 Q360 120 355 115 Q335 115 270 145 Q250 155 235 170 Z" fill="rgba(232,220,200,0.7)" />
+              <path d="M200 245 Q195 270 190 290 Q196 297 200 285 Q205 270 200 245" fill="rgba(232,220,200,0.8)" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WORLD ===== -->
+<section class="world-section" id="world">
+  <div class="section-inner">
+    <div class="section-label" style="justify-content: center;">O Mundo</div>
+    <h2 class="section-title reveal">A Realidade é Apenas uma Casca Frágil</h2>
+
+    <div class="world-grid">
+      <div class="world-card reveal">
+        <div class="card-num">01 — Conspiração</div>
+        <div class="card-icon">🕵</div>
+        <div class="card-title">O Mundo Oculto</div>
+        <div class="card-text">Por trás das rotinas monótonas e dos noticiários que escondem mais do que revelam, forças ocultas rastejam pelo tecido da existência. Organizações como a PMSS e sua subsidiária SRC abriram o que não deveria ser aberto.</div>
+      </div>
+      <div class="world-card reveal reveal-delay-1">
+        <div class="card-num">02 — Sobrenatural</div>
+        <div class="card-icon">☽</div>
+        <div class="card-title">Além do Véu</div>
+        <div class="card-text">Rituais com palavras antigas demais para terem som. Dispositivos implantados no cérebro que ampliam o canal de recepção entre este mundo e o outro. O sobrenatural agora não apenas responde — ele obedece. Ou finge que obedece.</div>
+      </div>
+      <div class="world-card reveal reveal-delay-2">
+        <div class="card-num">03 — Terror</div>
+        <div class="card-icon">✝</div>
+        <div class="card-title">A Verdade que Corrói</div>
+        <div class="card-text">Para os que buscam entender, a verdade não traz alívio — ela corrói, perturba, e marca para sempre. Se olhar fundo o suficiente para dentro do abismo, ele olhará de volta. E então, não haverá mais volta.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ORIGINS ===== -->
+<section class="origins-section" id="origins">
+  <div class="section-inner">
+    <div class="origins-header">
+      <div class="section-label" style="justify-content: center;">Origens</div>
+      <h2 class="section-title reveal">Quem É Você Neste Mundo?</h2>
+      <p class="origins-desc reveal reveal-delay-1">
+        O investigador é alguém que, de alguma forma, teve um vislumbre da verdade oculta. E uma vez que a verdade foi revelada, ela nunca mais poderá ser esquecida.
+      </p>
+    </div>
+
+    <div class="origins-list">
+      <div class="origin-card reveal">
+        <div class="origin-name">Médico</div>
+        <div class="origin-flavor">"O coração batia, mas não era humano. Os órgãos estavam errados, as veias se retorciam como raízes..."</div>
+        <div class="origin-perk">+Medicina · +Resistência Mental · Perícia: Medicina</div>
+      </div>
+      <div class="origin-card reveal reveal-delay-1">
+        <div class="origin-name">Policial</div>
+        <div class="origin-flavor">"No chão empoeirado, havia pegadas recentes — e seu nome riscado na madeira."</div>
+        <div class="origin-perk">+Mira · +Armas de Fogo · Perícia: Pontaria</div>
+      </div>
+      <div class="origin-card reveal reveal-delay-2">
+        <div class="origin-name">Ocultista</div>
+        <div class="origin-flavor">"A criatura sem rosto se inclinou para perto e sussurrou: Agora sabemos seu nome."</div>
+        <div class="origin-perk">+Ocultismo · Perícia: Rituais e Simbolismos</div>
+      </div>
+      <div class="origin-card reveal reveal-delay-3">
+        <div class="origin-name">Militar</div>
+        <div class="origin-flavor">"Seus olhos estavam escuros como a noite e suas mentes perdidas."</div>
+        <div class="origin-perk">+Armas de Fogo · +Mira · Perícia: Tática de Combate</div>
+      </div>
+      <div class="origin-card reveal reveal-delay-1">
+        <div class="origin-name">Hacker</div>
+        <div class="origin-flavor">"Só o reflexo da tela, piscando: VOCÊ FOI VISTO."</div>
+        <div class="origin-perk">+Análise de Dados · +Tecnologia · Perícia: Invasão Digital</div>
+      </div>
+      <div class="origin-card reveal reveal-delay-2">
+        <div class="origin-name">Religioso</div>
+        <div class="origin-flavor">"Em alguns casos, pode acabar ouvindo vozes que se passam por Deus."</div>
+        <div class="origin-perk">+Vontade · Perícia: Leitura Espiritual</div>
+      </div>
+      <div class="origin-card reveal reveal-delay-3">
+        <div class="origin-name">Explorador</div>
+        <div class="origin-flavor">"Desde então, não consegue dormir em paz. Sempre sonha com o som de bolhas subindo das profundezas."</div>
+        <div class="origin-perk">+Sobrevivência · +Atletismo · Perícia: Ambientes Inóspitos</div>
+      </div>
+      <div class="origin-card reveal reveal-delay-4">
+        <div class="origin-name">Sem Origem</div>
+        <div class="origin-flavor">"Não confie neles. Não confie em si mesmo."</div>
+        <div class="origin-perk">+Discrição · +Ocultismo · Perícia: Instinto Despertado</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MECHANICS ===== -->
+<section class="mechanics-section" id="mechanics">
+  <div class="section-inner">
+    <div class="section-label" style="justify-content: center;">Mecânicas</div>
+    <h2 class="section-title reveal">Como o Sistema Funciona</h2>
+
+    <div class="mechanics-cols">
+      <div class="mech-block reveal">
+        <div class="mech-heading">Atributos e Perícias</div>
+        <div class="mech-item">
+          <div class="mech-dot"></div>
+          <div class="mech-text">
+            <strong>3 Atributos Principais</strong>
+            <p>Força, Mente e Agilidade — de 0 a 10. A partir deles ramificam-se todos os atributos secundários e perícias.</p>
+          </div>
+        </div>
+        <div class="mech-item">
+          <div class="mech-dot"></div>
+          <div class="mech-text">
+            <strong>Atributos Ramificados</strong>
+            <p>Cada atributo principal gera subespecializações (Raciocínio, Furtividade, Luta...). Ao ultrapassar 5 pontos em um deles, o personagem adquire uma Perícia automática.</p>
+          </div>
+        </div>
+        <div class="mech-item">
+          <div class="mech-dot"></div>
+          <div class="mech-text">
+            <strong>Criação de Personagem</strong>
+            <p>6 pontos distribuídos entre os atributos principais. Cada ponto investido gera 2 pontos nos ramificados derivados.</p>
+          </div>
+        </div>
+        <div class="mech-item">
+          <div class="mech-dot"></div>
+          <div class="mech-text">
+            <strong>Combate — 1D20</strong>
+            <p>Rola-se 1D20 + bônus do atributo. Ordem de ação definida por Agilidade. Corpo dividido em regiões com efeitos específicos de dano.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mech-block reveal reveal-delay-2">
+        <div class="mech-heading">Sanidade — A Vida Mental</div>
+        <p style="font-size:0.9rem; color: var(--mist); margin-bottom: 1.5rem; line-height: 1.7;">
+          Cada personagem possui um valor de Sanidade que começa em 100%. Confrontos com o inexplicável exigem um Teste de Sanidade.
+        </p>
+        
+        <div class="sanity-demo">
+          <div class="sanity-label">Estado Mental do Investigador</div>
+          
+          <div class="sanity-row-label">Sanidade Atual</div>
+          <div class="sanity-bar-wrap">
+            <div class="sanity-bar-track">
+              <div class="sanity-bar-fill" style="--fill: 68%;"></div>
+            </div>
+            <div class="sanity-val">68%</div>
+          </div>
+
+          <div class="sanity-row-label">Exposição ao Oculto</div>
+          <div class="sanity-bar-wrap">
+            <div class="sanity-bar-track">
+              <div class="sanity-bar-fill" style="--fill: 35%; background: linear-gradient(90deg, #4a0000, #8b0000);"></div>
+            </div>
+            <div class="sanity-val" style="color: #8b0000;">35%</div>
+          </div>
+
+          <div class="sanity-row-label">Resistência Mental</div>
+          <div class="sanity-bar-wrap">
+            <div class="sanity-bar-track">
+              <div class="sanity-bar-fill" style="--fill: 50%; background: linear-gradient(90deg, #2a3a2a, #4a6a4a);"></div>
+            </div>
+            <div class="sanity-val" style="color: #6aaa6a;">50%</div>
+          </div>
+        </div>
+
+        <p style="font-size:0.8rem; color: var(--mist); margin-top: 1rem; line-height: 1.6; font-style: italic;">
+          O teste usa 1D20 × 1D6, modificado pelos atributos de Brutalidade, Oculto e Medos. Quanto maior o resultado, pior o colapso mental.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SUPERNATURAL ===== -->
+<section class="supernatural-section" id="supernatural">
+  <div class="section-inner">
+    <div class="section-label" style="justify-content: center;">O Sobrenatural</div>
+    <h2 class="section-title reveal">Não É Apenas o Que Está Escondido nas Sombras</h2>
+
+    <div class="super-text reveal reveal-delay-1">
+      <p>
+        O sobrenatural em "O Que os Olhos Não Veem" não é apenas uma camada invisível da realidade — é uma ferida aberta no tecido do mundo. Uma rachadura onde a lógica escorre e a verdade se contorce.
+      </p>
+      <p>
+        Ocultistas, cultistas, cientistas. Todos eles, de maneiras diferentes, aprenderam a torcer a realidade. Por fé, por desespero, por simples curiosidade. E quando você abre uma porta, algo pode passar.
+      </p>
+    </div>
+
+    <div class="orgs-row reveal reveal-delay-2">
+      <div class="org-pill" data-classified="ORGANIZAÇÃO">PMSS</div>
+      <div class="org-pill" data-classified="SUBSIDIÁRIA">SRC</div>
+      <div class="org-pill" data-classified="AMEAÇA">Cultistas</div>
+      <div class="org-pill" data-classified="INCÓGNITA">????</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINAL CTA ===== -->
+<section class="final-cta">
+  <div class="section-inner">
+    <svg class="footer-crow" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="200" cy="200" rx="35" ry="45" fill="#5a5048" />
+      <ellipse cx="200" cy="140" rx="28" ry="32" fill="#5a5048" />
+      <path d="M172 140 L150 138 C148 142 152 146 158 144 L172 140" fill="#3a3028" />
+      <circle cx="190" cy="130" r="6" fill="#8b0000" />
+      <path d="M165 180 Q120 160 80 140 Q40 120 45 115 Q65 115 130 145 Q150 155 165 170 Z" fill="#4a4038" />
+      <path d="M235 180 Q280 160 320 140 Q360 120 355 115 Q335 115 270 145 Q250 155 235 170 Z" fill="#4a4038" />
+      <path d="M200 245 Q195 270 190 290 Q196 297 200 285 Q205 270 200 245" fill="#5a5048" />
+    </svg>
+
+    <p class="final-quote reveal">
+      "Seja bem-vindo a um mundo onde o impossível não é apenas possível — é inevitável."
+    </p>
+
+    <div class="cta-buttons reveal reveal-delay-1">
+      <a href="#" class="btn-primary">Baixar o Livro</a>
+      <a href="#origins" class="btn-secondary">Escolher sua Origem</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <svg class="footer-crow" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="200" cy="200" rx="35" ry="45" fill="#5a5048" />
+    <ellipse cx="200" cy="140" rx="28" ry="32" fill="#5a5048" />
+    <path d="M172 140 L150 138 C148 142 152 146 158 144 L172 140" fill="#3a3028" />
+    <circle cx="190" cy="130" r="6" fill="#8b0000" />
+    <path d="M165 180 Q120 160 80 140 Q40 120 45 115 Q65 115 130 145 Q150 155 165 170 Z" fill="#4a4038" />
+    <path d="M235 180 Q280 160 320 140 Q360 120 355 115 Q335 115 270 145 Q250 155 235 170 Z" fill="#4a4038" />
+    <path d="M200 245 Q195 270 190 290 Q196 297 200 285 Q205 270 200 245" fill="#5a5048" />
+  </svg>
+  <p>Quod Non Videtur · O Que os Olhos Não Veem</p>
+  <p class="author">Sistema criado por Patrick Rafael</p>
+  <p style="margin-top: 1rem; opacity: 0.3; font-size: 0.55rem;">Todos os direitos reservados. Nem tudo é o que parece.</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Sanity bar animation on scroll
+  const sanityBars = document.querySelectorAll('.sanity-bar-fill');
+  const sanityObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.width = e.target.style.getPropertyValue('--fill') || '70%';
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sanityBars.forEach(bar => {
+    const fill = bar.style.cssText.match(/--fill:\s*([^;]+)/)?.[1] || '70%';
+    bar.setAttribute('data-fill', fill);
+    bar.style.width = '0%';
+    sanityObserver.observe(bar);
+  });
+
+  // Set widths after observe
+  setTimeout(() => {
+    sanityBars.forEach(bar => {
+      const fill = bar.getAttribute('data-fill');
+      if (fill) bar.style.setProperty('--fill', fill);
+    });
+  }, 100);
+
+  // Parallax on crow
+  const crow = document.querySelector('.hero-crow');
+  window.addEventListener('mousemove', (e) => {
+    if (!crow) return;
+    const x = (e.clientX / window.innerWidth - 0.5) * 12;
+    const y = (e.clientY / window.innerHeight - 0.5) * 8;
+    crow.style.transform = `translate(${x}px, ${y}px) scale(1)`;
+  });
+</script>
+</body>
+</html>
